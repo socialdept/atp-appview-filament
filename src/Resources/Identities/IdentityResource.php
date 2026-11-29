@@ -25,6 +25,7 @@ use SocialDept\AtpAppviewFilament\Support\Avatars;
 use SocialDept\AtpAppviewFilament\Support\Hosted;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -63,11 +64,7 @@ class IdentityResource extends Resource
                     ->formatStateUsing(fn (string $state, Identity $record) => Hosted::avatar($state, Hosted::host($record->pds)))
                     ->html()
                     ->grow(false),
-                TextColumn::make('handle')
-                    ->formatStateUsing(fn (?string $state) => $state === null ? null : '@'.$state)
-                    ->limit(40)
-                    ->placeholder('No handle')
-                    ->description(fn (Identity $record) => $record->did)
+                AccountColumn::make('did')
                     ->searchable(['handle', 'did'])
                     ->weight('medium'),
                 TextColumn::make('pds')

@@ -21,6 +21,7 @@ use SocialDept\AtpAppviewFilament\Forms\AccountSelect;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use SocialDept\AtpAppviewFilament\Support\Avatars;
 use SocialDept\AtpAppviewFilament\Support\Durations;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -124,13 +125,9 @@ class LabelerResource extends Resource
                     ->circular()
                     ->imageSize(32)
                     ->grow(false),
-                TextColumn::make('name')
-                    ->state(function (Labeler $record) {
-                        $profile = self::profiles([$record->did])[$record->did] ?? [];
-
-                        return $profile['displayName'] ?? $profile['handle'] ?? $record->did;
-                    })
-                    ->description(fn (Labeler $record) => $record->did)
+                AccountColumn::make('did')
+                    ->label('Labeler')
+                    ->fallback(fn (Labeler $record) => ['handle' => self::profiles([$record->did])[$record->did]['handle'] ?? null])
                     ->weight('medium'),
                 TextColumn::make('status')
                     ->state(fn (Labeler $record) => self::status($record))
