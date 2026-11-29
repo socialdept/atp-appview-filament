@@ -14,6 +14,8 @@ use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\HtmlString;
 use SocialDept\AtpAppview\Blocklist\Blocklist;
 use SocialDept\AtpAppview\Index\IdentityRefresh;
@@ -34,6 +36,7 @@ use SocialDept\AtpAppviewFilament\Support\IdentityProfile;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
 use SocialDept\AtpAppviewFilament\Widgets\IdentityRecords;
+use SocialDept\AtpSupport\Identity as DidFormat;
 use Throwable;
 
 /**
@@ -47,6 +50,26 @@ class ViewIdentity extends ViewRecord
     protected static string $resource = IdentityResource::class;
 
     protected ?IdentityProfile $profile = null;
+
+    /**
+     * A DID the index has no identity for, such as an account deleted before
+     * it was indexed, opens as an empty identity, so every link to an account
+     * lands here. Anything that is not a DID is not found.
+     */
+    protected function resolveRecord(int|string $key): Model
+    {
+        $identity = Identity::query()->find($key);
+
+        if ($identity !== null) {
+            return $identity;
+        }
+
+        if (! is_string($key) || ! DidFormat::isDid($key)) {
+            throw (new ModelNotFoundException())->setModel(Identity::class, [$key]);
+        }
+
+        return (new Identity())->forceFill(['did' => $key]);
+    }
 
     /**
      * The display name, or the handle when there is none, as on the profile.
