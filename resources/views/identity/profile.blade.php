@@ -18,11 +18,9 @@
     </div>
 
     <div class="atp-profile-body">
-        <img
-            class="atp-profile-avatar"
-            src="{{ $p->profile['avatar'] ?? Avatars::placeholder($identity->handle) }}"
-            alt=""
-        >
+        <span class="atp-avatar-wrap atp-profile-avatar-wrap">
+            {{ \SocialDept\AtpAppviewFilament\Support\Hosted::avatar($p->profile['avatar'] ?? Avatars::placeholder($identity->handle), \SocialDept\AtpAppviewFilament\Support\Hosted::host($identity->pds), 'atp-profile-avatar') }}
+        </span>
 
         <div class="atp-profile-name">
             <h2>{{ $p->name() }}</h2>

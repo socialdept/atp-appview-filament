@@ -142,7 +142,7 @@ class ResourcesTest extends TestCase
 
         DB::flushQueryLog();
         DB::enableQueryLog();
-        Livewire::test(AccountActionsListPage::class)->assertSee('@alice.test')->assertSee('did:plc:bob');
+        Livewire::test(AccountActionsListPage::class)->assertSee('alice.test')->assertSee('did:plc:bob');
         $lookups = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql) => str_contains($sql, 'atp_identities'));
         DB::disableQueryLog();
 
@@ -322,6 +322,29 @@ class ResourcesTest extends TestCase
             ->callAction('block', data: ['collection' => '', 'note' => '', 'purge' => false])
             // Notifications render HTML, so the name reaches them escaped.
             ->assertNotified(e('Blocked <script>alert("name")</script>'));
+    }
+
+    public function test_accounts_on_a_pds_the_operator_runs_carry_the_hosted_badge(): void
+    {
+        config(['atp-appview.pds.hosts' => [['driver' => 'admin', 'url' => 'https://pds.example', 'password' => 'secret']]]);
+        $this->identity('did:plc:alice', ['handle' => 'alice.test', 'pds' => 'https://pds.example/']);
+        $this->identity('did:plc:bob', ['handle' => 'bob.test', 'pds' => 'https://elsewhere.example']);
+
+        // On the avatar in the list, for the hosted account only.
+        $list = Livewire::test(ListIdentities::class)->assertSeeHtml('Hosted on pds.example');
+        $this->assertSame(1, substr_count($list->html(), 'atp-hosted-on-avatar'));
+
+        // On the profile header's avatar.
+        Livewire::test(ViewIdentity::class, ['record' => 'did:plc:alice'])->assertSeeHtml('atp-hosted-on-avatar');
+        Livewire::test(ViewIdentity::class, ['record' => 'did:plc:bob'])->assertDontSeeHtml('atp-hosted-on-avatar');
+
+        // After the handle in the moderation log, which shows no avatar.
+        foreach (['did:plc:alice', 'did:plc:bob'] as $did) {
+            AccountAction::query()->create(['did' => $did, 'action' => AccountAction::REVIEW, 'source' => AccountAction::MANUAL, 'created_at' => now()]);
+        }
+
+        $log = Livewire::test(AccountActionsListPage::class)->assertSeeHtml('<svg class="atp-hosted-icon"');
+        $this->assertSame(1, substr_count($log->html(), 'atp-hosted-inline'));
     }
 
     public function test_an_identity_is_banned_reviewed_and_taken_down_from_the_moderate_menu(): void

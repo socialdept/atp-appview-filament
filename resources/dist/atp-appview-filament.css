@@ -160,3 +160,30 @@
 .atp-reconcile-list a:hover { text-decoration: underline; }
 
 .atp-profile-labels { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.625rem; }
+
+/* Accounts on a PDS the operator runs: a purple badge on the avatar, or after the handle. */
+.atp-avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+.atp-avatar { width: 2rem; height: 2rem; border-radius: 9999px; object-fit: cover; background: var(--gray-200); }
+.dark .atp-avatar { background: var(--gray-800); }
+.atp-hosted {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #9333ea; /* purple-600: 5.4:1 with the white icon, 3.3:1 on a dark row */
+    color: #fff;
+    flex-shrink: 0;
+}
+.atp-hosted-icon { width: 70%; height: 70%; }
+.atp-hosted-on-avatar {
+    position: absolute;
+    left: -0.1875rem;
+    bottom: -0.1875rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    box-shadow: 0 0 0 2px var(--color-white, #fff);
+}
+.dark .atp-hosted-on-avatar { box-shadow: 0 0 0 2px var(--gray-900); }
+.atp-hosted-inline { width: 0.875rem; height: 0.875rem; margin-inline-start: 0.25rem; vertical-align: 0.0625rem; }
+.atp-profile-avatar-wrap .atp-hosted-on-avatar { width: 1.75rem; height: 1.75rem; left: 0.125rem; bottom: 0.125rem; box-shadow: 0 0 0 4px var(--color-white, #fff); }
+.dark .atp-profile-avatar-wrap .atp-hosted-on-avatar { box-shadow: 0 0 0 4px var(--gray-900); }
