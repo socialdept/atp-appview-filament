@@ -20,6 +20,7 @@ use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
 use SocialDept\AtpAppviewFilament\Support\RecordLabels;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 
 /**
  * The index, a collection at a time: the indexes sort within a collection,
@@ -61,13 +62,7 @@ class RecordResource extends Resource
                     ->limit(60)
                     ->weight('medium')
                     ->description(fn (Record $record) => $record->collection),
-                TextColumn::make('identity.handle')
-                    ->label('Repo')
-                    ->formatStateUsing(fn (?string $state) => $state === null ? null : '@'.$state)
-                    ->placeholder(fn (Record $record) => $record->did)
-                    // The identity's page when the index knows it, the repo elsewhere otherwise.
-                    ->url(fn (Record $record) => IdentityResource::linkTo($record->did, $record->identity !== null))
-                    ->openUrlInNewTab(fn (Record $record) => $record->identity === null),
+                AccountColumn::make('did')->label('Repo'),
                 TextColumn::make('state')
                     ->state(fn (Record $record) => match (true) {
                         $record->deleted_at !== null => 'tombstone',

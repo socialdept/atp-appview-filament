@@ -10,10 +10,8 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use SocialDept\AtpAppview\Models\AccountAction;
-use SocialDept\AtpAppview\Models\Identity;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
-use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
-use SocialDept\AtpAppviewFilament\Support\Hosted;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 
 /**
  * Every ban, review and takedown, by an operator or a label, and when each
@@ -47,22 +45,8 @@ class AccountActionResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            // Each row's account, read with the page rather than twice per row.
-            ->modifyQueryUsing(fn (Builder $query) => $query->select($query->getModel()->qualifyColumn('*'))->addSelect([
-                'identity_handle' => Identity::query()->select('handle')->whereColumn('did', $query->getModel()->qualifyColumn('did')),
-                'identity_known' => Identity::query()->selectRaw('1')->whereColumn('did', $query->getModel()->qualifyColumn('did')),
-                'identity_pds' => Identity::query()->select('pds')->whereColumn('did', $query->getModel()->qualifyColumn('did')),
-            ]))
             ->columns([
-                TextColumn::make('did')
-                    ->label('Account')
-                    ->state(fn (AccountAction $record) => $record->identity_handle ? '@'.$record->identity_handle : $record->did)
-                    // Marked when the account is on a PDS the operator runs.
-                    ->formatStateUsing(fn (string $state, AccountAction $record) => Hosted::handle($state, Hosted::host($record->identity_pds)))
-                    ->description(fn (AccountAction $record) => $record->did)
-                    ->url(fn (AccountAction $record) => IdentityResource::linkTo($record->did, $record->identity_known !== null))
-                    ->searchable(['did'])
-                    ->weight('medium'),
+                AccountColumn::make('did')->searchable()->weight('medium'),
                 TextColumn::make('action')
                     ->formatStateUsing(fn (string $state) => match ($state) {
                         AccountAction::BAN => 'Ban',
