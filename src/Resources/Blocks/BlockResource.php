@@ -15,6 +15,7 @@ use SocialDept\AtpAppview\Blocklist\BlockKind;
 use SocialDept\AtpAppview\Blocklist\Blocklist;
 use SocialDept\AtpAppview\Blocklist\BlockOutcome;
 use SocialDept\AtpAppview\Models\Block;
+use SocialDept\AtpAppviewFilament\Forms\AccountSelect;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use Throwable;
 
@@ -76,9 +77,11 @@ class BlockResource extends Resource
                     ->color('danger')
                     ->modalWidth('lg')
                     ->schema([
-                        TextInput::make('subject')
+                        AccountSelect::make('subject')
                             ->label('Repo or host')
-                            ->placeholder('did:plc:... or *.spam.example')
+                            ->searchPrompt('Type a handle, paste a DID, or a host such as *.spam.example')
+                            // A host or a pattern is taken as typed.
+                            ->acceptTyped(fn (string $text) => ! str_starts_with($text, '@') && str_contains($text, '.') && ! str_contains($text, ' '))
                             ->helperText('A DID blocks one repo. A host or pattern blocks every repo on matching PDSes.')
                             ->required(),
                         TextInput::make('collection')

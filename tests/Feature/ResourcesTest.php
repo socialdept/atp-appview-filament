@@ -468,6 +468,32 @@ class ResourcesTest extends TestCase
         $page->assertCanSeeTableRecords(Identity::query()->whereIn('did', ['did:plc:repo021', 'did:plc:repo025'])->get());
     }
 
+    public function test_the_account_field_suggests_indexed_accounts_then_the_typeahead_service(): void
+    {
+        $this->identity('did:plc:ada', ['handle' => 'ada.example.test']);
+        \Illuminate\Support\Facades\Http::fake(['public.api.bsky.app/*' => \Illuminate\Support\Facades\Http::response(['actors' => [
+            ['did' => 'did:plc:ada', 'handle' => 'ada.example.test'],
+            ['did' => 'did:plc:adam', 'handle' => 'adam.bsky.social', 'avatar' => 'https://cdn.example/adam.jpg'],
+        ]])]);
+        $field = \SocialDept\AtpAppviewFilament\Forms\AccountSelect::make('account');
+
+        $options = $field->searchAccounts('@ada');
+
+        $this->assertSame(['did:plc:ada', 'did:plc:adam'], array_keys($options));
+        $this->assertStringContainsString('adam.bsky.social', $options['did:plc:adam']);
+        $this->assertStringContainsString('https://cdn.example/adam.jpg', $options['did:plc:adam']);
+        $this->assertSame(['did:plc:pasted'], array_keys($field->searchAccounts('did:plc:pasted')));
+        $this->assertSame([], $field->searchAccounts('  '));
+
+        // A field that takes more than accounts offers what was typed first.
+        $hosts = \SocialDept\AtpAppviewFilament\Forms\AccountSelect::make('subject')->acceptTyped(fn (string $text) => str_contains($text, '.'));
+        $this->assertSame('*.spam.example', array_key_first($hosts->searchAccounts('*.spam.example')));
+
+        \SocialDept\AtpAppviewFilament\AtpAppviewPlugin::get()->typeahead('https://typeahead.example/');
+        $field->searchAccounts('ada');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://typeahead.example/xrpc/app.bsky.actor.searchActorsTypeahead'));
+    }
+
     public function test_the_identity_page_opens_for_a_did_the_index_does_not_have(): void
     {
         $this->get(IdentityResource::getUrl('view', ['record' => 'did:plc:stranger']))
