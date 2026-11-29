@@ -1,7 +1,5 @@
 # Dashboard
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). The Network, Index and Upkeep stats, the Collections table, backfill cards and the backfill notice.
-
 ## Stats
 
 Three rows of stats on the dashboard, read from atp-appview's `AppviewStatus`. Each stat's second line adds a figure rather than restating the label.

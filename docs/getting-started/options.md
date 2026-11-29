@@ -1,6 +1,6 @@
 # Options
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). The plugin's options, from the navigation group to the pages it adds.
+Every option is a method on the plugin, set where the panel adds it. The plugin has no config file.
 
 ```php
 AtpAppviewPlugin::make()

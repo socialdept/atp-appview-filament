@@ -1,7 +1,5 @@
 # Moderating accounts
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). Bans, reviews and takedowns from an identity's page, and the Moderation log.
-
 ## The Moderate menu
 
 On an [identity page](../panel/identities.md), the Moderate menu blocks or unblocks the repo and, with moderation on, holds:
