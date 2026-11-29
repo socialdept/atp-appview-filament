@@ -1,7 +1,5 @@
 # Identities
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). The list of repos the index knows, and each repo's page and actions.
-
 ## The list
 
 Every repo the index knows, with its avatar, handle, PDS, account status, record count and what the reconciler last found, errors grouped by kind. Filter by account status, by whether the last check passed, or for repos never reconciled. Reconcile one repo or a selection now.

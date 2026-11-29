@@ -1,7 +1,5 @@
 # Signing out
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). How the panel's logout ends the atproto session in backend and frontend mode.
-
 Filament's logout ends the Laravel session only, which leaves the user's atproto session behind. On a panel with the plugin, logout goes through atp-appview's `SignOut` instead, which ends both, the way atp-appview's `auth.mode` says the session is held:
 
 - **Backend mode**: the server holds the OAuth session, so logout revokes it at the authorization server through atp-client and forgets it. The user model implements atp-client's `HasAtpSession`, or has the DID in atp-appview's `auth.did_column`. A failed revocation is logged, and logout still goes ahead.

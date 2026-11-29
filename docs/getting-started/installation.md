@@ -1,7 +1,5 @@
 # Installation
 
-Part of the [atp-appview-filament docs](../introduction.md#documentation). Installing the package, publishing its assets and adding the plugin to a panel.
-
 ## Installing
 
 ```bash
