@@ -192,12 +192,15 @@ class IdentityResource extends Resource
 
     /**
      * The identity's page in the panel, when the plugin has one, otherwise
-     * where recordLinks() sends a DID.
+     * where recordLinks() sends a DID. The page opens for a DID the index has
+     * no identity for too, so $known no longer changes the link.
+     *
+     * @param  bool  $known  Kept for callers from before 0.1.7, and unused
      */
     public static function linkTo(string $did, bool $known = true): string
     {
         try {
-            $page = $known && AtpAppviewPlugin::get()->hasIdentities();
+            $page = AtpAppviewPlugin::get()->hasIdentities();
         } catch (Throwable) {
             $page = false;
         }

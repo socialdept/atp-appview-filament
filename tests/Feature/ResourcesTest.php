@@ -468,6 +468,16 @@ class ResourcesTest extends TestCase
         $page->assertCanSeeTableRecords(Identity::query()->whereIn('did', ['did:plc:repo021', 'did:plc:repo025'])->get());
     }
 
+    public function test_the_identity_page_opens_for_a_did_the_index_does_not_have(): void
+    {
+        $this->get(IdentityResource::getUrl('view', ['record' => 'did:plc:stranger']))
+            ->assertOk()
+            ->assertSee('did:plc:stranger');
+
+        $this->assertSame(0, Identity::query()->where('did', 'did:plc:stranger')->count(), 'Viewing it does not add it to the index.');
+        $this->get(IdentityResource::getUrl('view', ['record' => 'not-a-did']))->assertNotFound();
+    }
+
     public function test_a_records_repo_links_to_its_identity_page(): void
     {
         $this->identity('did:plc:alice', ['handle' => 'alice.test']);
@@ -476,9 +486,8 @@ class ResourcesTest extends TestCase
 
         Livewire::test(ListRecords::class)
             ->assertSeeHtml(e(IdentityResource::getUrl('view', ['record' => 'did:plc:alice'])))
-            // A repo the index has no identity for still links out.
-            ->assertSeeHtml(e(Links::repo('did:plc:stranger')))
-            ->assertDontSeeHtml(e(IdentityResource::getUrl('view', ['record' => 'did:plc:stranger'])));
+            // A repo the index has no identity for links to its page too.
+            ->assertSeeHtml(e(IdentityResource::getUrl('view', ['record' => 'did:plc:stranger'])));
 
         AtpAppviewPlugin::get()->identities(false);
         $this->assertSame(Links::repo('did:plc:alice'), IdentityResource::linkTo('did:plc:alice'), 'Without the Identities page, the repo links out.');
