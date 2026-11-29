@@ -15,7 +15,7 @@ use SocialDept\AtpAppview\Lexicons\LexiconFollower;
 use SocialDept\AtpAppview\Models\FollowedLexicon;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use SocialDept\AtpAppviewFilament\Support\Json;
-use SocialDept\AtpAppviewFilament\Support\Links;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -73,12 +73,8 @@ class LexiconResource extends Resource
                     ->badge()
                     ->color(fn (string $state) => $state === 'held back' ? 'danger' : 'success')
                     ->description(fn (FollowedLexicon $record) => $record->heldBack() ? count($record->pending_issues ?? []).' breaking '.str('change')->plural(count($record->pending_issues ?? [])) : null),
-                TextColumn::make('did')
+                AccountColumn::make('did')
                     ->label('Authority')
-                    ->fontFamily('mono')
-                    ->size('xs')
-                    ->color('gray')
-                    ->url(fn (FollowedLexicon $record) => Links::record($record->uri), shouldOpenInNewTab: true)
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('fetched_at')
                     ->label('Checked')

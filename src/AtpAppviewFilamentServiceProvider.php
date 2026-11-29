@@ -18,6 +18,7 @@ class AtpAppviewFilamentServiceProvider extends ServiceProvider
     {
         // Once per request, so a page's avatars are looked up together.
         $this->app->scoped(Avatars::class);
+        $this->app->scoped(\SocialDept\AtpAppviewFilament\Support\Accounts::class);
         $this->app->scoped(RecordLabels::class);
 
         // The panel's logout ends the atproto session too. Panels without the

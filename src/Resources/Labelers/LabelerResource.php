@@ -3,7 +3,6 @@
 namespace SocialDept\AtpAppviewFilament\Resources\Labelers;
 
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,10 +17,11 @@ use SocialDept\AtpAppview\Models\Label;
 use SocialDept\AtpAppview\Models\Labeler;
 use SocialDept\AtpAppview\Profiles\Profiles;
 use SocialDept\AtpAppview\Status\AppviewStatus;
+use SocialDept\AtpAppviewFilament\Forms\AccountSelect;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use SocialDept\AtpAppviewFilament\Support\Avatars;
 use SocialDept\AtpAppviewFilament\Support\Durations;
-use SocialDept\AtpSupport\Facades\Resolver;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -125,13 +125,9 @@ class LabelerResource extends Resource
                     ->circular()
                     ->imageSize(32)
                     ->grow(false),
-                TextColumn::make('name')
-                    ->state(function (Labeler $record) {
-                        $profile = self::profiles([$record->did])[$record->did] ?? [];
-
-                        return $profile['displayName'] ?? $profile['handle'] ?? $record->did;
-                    })
-                    ->description(fn (Labeler $record) => $record->did)
+                AccountColumn::make('did')
+                    ->label('Labeler')
+                    ->fallback(fn (Labeler $record) => ['handle' => self::profiles([$record->did])[$record->did]['handle'] ?? null])
                     ->weight('medium'),
                 TextColumn::make('status')
                     ->state(fn (Labeler $record) => self::status($record))
@@ -179,14 +175,13 @@ class LabelerResource extends Resource
                     ->visible(fn () => self::canFollow())
                     ->modalWidth('md')
                     ->schema([
-                        TextInput::make('labeler')
-                            ->label('Handle or DID')
-                            ->placeholder('moderation.example.com')
+                        AccountSelect::make('labeler')
+                            ->label('Labeler')
                             ->required(),
                     ])
                     ->action(function (array $data) {
                         try {
-                            $did = str_starts_with($data['labeler'], 'did:') ? $data['labeler'] : Resolver::handleToDid(ltrim($data['labeler'], '@'));
+                            $did = (string) $data['labeler'];
                             app(Labels::class)->follow($did);
                         } catch (Throwable $e) {
                             Notification::make()->title('Could not follow it')->body(e($e->getMessage()))->danger()->send();

@@ -15,7 +15,9 @@ use SocialDept\AtpAppview\Blocklist\BlockKind;
 use SocialDept\AtpAppview\Blocklist\Blocklist;
 use SocialDept\AtpAppview\Blocklist\BlockOutcome;
 use SocialDept\AtpAppview\Models\Block;
+use SocialDept\AtpAppviewFilament\Forms\AccountSelect;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -46,10 +48,10 @@ class BlockResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('subject')
-                    ->fontFamily('mono')
+                // A repo as its account, a host or pattern as written.
+                AccountColumn::make('subject')
+                    ->label('Repo or host')
                     ->weight('medium')
-                    ->description(fn (Block $record) => $record->note)
                     ->searchable(),
                 TextColumn::make('kind')
                     ->formatStateUsing(fn (BlockKind $state) => $state === BlockKind::Did ? 'repo' : 'host')
@@ -59,6 +61,7 @@ class BlockResource extends Resource
                     ->formatStateUsing(fn (string $state) => $state === Block::EVERY_COLLECTION ? 'every collection' : $state)
                     ->fontFamily(fn (string $state) => $state === Block::EVERY_COLLECTION ? null : 'mono')
                     ->color('gray'),
+                TextColumn::make('note')->limit(60)->tooltip(fn (Block $record) => $record->note)->placeholder('No note')->color('gray'),
                 TextColumn::make('blocked_count')
                     ->label('Dropped')
                     ->numeric()
@@ -76,9 +79,11 @@ class BlockResource extends Resource
                     ->color('danger')
                     ->modalWidth('lg')
                     ->schema([
-                        TextInput::make('subject')
+                        AccountSelect::make('subject')
                             ->label('Repo or host')
-                            ->placeholder('did:plc:... or *.spam.example')
+                            ->searchPrompt('Type a handle, paste a DID, or a host such as *.spam.example')
+                            // A host or a pattern is taken as typed.
+                            ->acceptTyped(fn (string $text) => ! str_starts_with($text, '@') && str_contains($text, '.') && ! str_contains($text, ' '))
                             ->helperText('A DID blocks one repo. A host or pattern blocks every repo on matching PDSes.')
                             ->required(),
                         TextInput::make('collection')

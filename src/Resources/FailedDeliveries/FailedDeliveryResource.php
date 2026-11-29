@@ -16,6 +16,7 @@ use SocialDept\AtpAppview\Models\FailedDelivery;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 use Throwable;
 
 /**
@@ -63,13 +64,14 @@ class FailedDeliveryResource extends Resource
     {
         return $table
             ->columns([
+                AccountColumn::make('did'),
                 TextColumn::make('uri')
                     ->label('Event')
-                    ->state(fn (FailedDelivery $record) => $record->uri ?? $record->did)
-                    ->fontFamily('mono')
+                    ->state(fn (FailedDelivery $record) => $record->uri ?? 'Identity event')
+                    ->fontFamily(fn (FailedDelivery $record) => $record->uri === null ? null : 'mono')
                     ->limit(70)
-                    ->description(fn (FailedDelivery $record) => $record->collection ?? 'identity')
-                    ->url(fn (FailedDelivery $record) => $record->uri === null ? Links::repo($record->did) : Links::record($record->uri), shouldOpenInNewTab: true),
+                    ->description(fn (FailedDelivery $record) => $record->collection)
+                    ->url(fn (FailedDelivery $record) => $record->uri === null ? null : Links::record($record->uri), shouldOpenInNewTab: true),
                 TextColumn::make('error')
                     ->limit(80)
                     ->tooltip(fn (FailedDelivery $record) => $record->error)

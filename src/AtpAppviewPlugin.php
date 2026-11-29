@@ -56,6 +56,8 @@ class AtpAppviewPlugin implements Plugin
     /** @var (Closure(string): string)|null */
     protected ?Closure $recordLinks = null;
 
+    protected ?string $typeahead = null;
+
     public static function make(): static
     {
         return app(static::class);
@@ -271,6 +273,23 @@ class AtpAppviewPlugin implements Plugin
     public function recordUrl(string $uri): string
     {
         return $this->recordLinks === null ? 'https://pds.ls/'.$uri : (string) ($this->recordLinks)($uri);
+    }
+
+    /**
+     * The service account fields ask for suggestions as an operator types:
+     * any host of app.bsky.actor.searchActorsTypeahead. Bluesky's public
+     * API by default, which finds the accounts Bluesky's AppView has seen.
+     */
+    public function typeahead(?string $url): static
+    {
+        $this->typeahead = $url;
+
+        return $this;
+    }
+
+    public function getTypeahead(): string
+    {
+        return rtrim($this->typeahead ?? (string) env('ATP_APPVIEW_FILAMENT_TYPEAHEAD', 'https://public.api.bsky.app'), '/');
     }
 
     public function register(Panel $panel): void

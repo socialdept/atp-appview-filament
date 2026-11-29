@@ -3,7 +3,6 @@
 namespace SocialDept\AtpAppviewFilament\Resources\Records;
 
 use Filament\Actions\Action;
-use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -15,11 +14,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use SocialDept\AtpAppview\Ingest\Collections;
 use SocialDept\AtpAppview\Models\Record;
+use SocialDept\AtpAppviewFilament\Forms\AccountSelect;
 use SocialDept\AtpAppviewFilament\Resources\Concerns\InPluginNavigationGroup;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
 use SocialDept\AtpAppviewFilament\Support\RecordLabels;
+use SocialDept\AtpAppviewFilament\Tables\AccountColumn;
 
 /**
  * The index, a collection at a time: the indexes sort within a collection,
@@ -61,13 +62,7 @@ class RecordResource extends Resource
                     ->limit(60)
                     ->weight('medium')
                     ->description(fn (Record $record) => $record->collection),
-                TextColumn::make('identity.handle')
-                    ->label('Repo')
-                    ->formatStateUsing(fn (?string $state) => $state === null ? null : '@'.$state)
-                    ->placeholder(fn (Record $record) => $record->did)
-                    // The identity's page when the index knows it, the repo elsewhere otherwise.
-                    ->url(fn (Record $record) => IdentityResource::linkTo($record->did, $record->identity !== null))
-                    ->openUrlInNewTab(fn (Record $record) => $record->identity === null),
+                AccountColumn::make('did')->label('Repo'),
                 TextColumn::make('state')
                     ->state(fn (Record $record) => match (true) {
                         $record->deleted_at !== null => 'tombstone',
@@ -87,7 +82,7 @@ class RecordResource extends Resource
                     ->default(array_key_first($collections))
                     ->selectablePlaceholder(false),
                 Filter::make('did')
-                    ->schema([TextInput::make('value')->label('Repo DID')->placeholder('did:plc:...')])
+                    ->schema([AccountSelect::make('value')->label('Repo')])
                     ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null) ? $query->where('did', $data['value']) : $query)
                     ->indicateUsing(fn (array $data) => filled($data['value'] ?? null) ? 'Repo: '.$data['value'] : null),
                 TernaryFilter::make('trashed')
