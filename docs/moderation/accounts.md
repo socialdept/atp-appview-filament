@@ -15,6 +15,6 @@ Badges on the profile show what is in force, the account's labels colored by wha
 
 ## The Moderation log
 
-Every ban, review and takedown, by an operator or a label, with who, why, when, and when it was lifted. Filter by action, by source, or by whether it is still in force.
+Every ban, review and takedown, by an operator or a label, with who, why, when, and when it was lifted. Filter by action, by source, or by whether it is still in force. An account on a PDS the operator runs carries the [hosted badge](../panel/identities.md#accounts-you-host) after its handle.
 
 The ban, review and takedown actions and the log show only when atp-appview's moderation feature is on and the plugin's `moderation()` option is left on.
