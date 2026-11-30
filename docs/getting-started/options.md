@@ -5,6 +5,7 @@ Every option is a method on the plugin, set where the panel adds it. The plugin 
 ```php
 AtpAppviewPlugin::make()
     ->navigationGroup('AppView')   // or null for none
+    ->navigationPreset(NavigationPreset::Topics)   // the pages grouped by topic
     ->dashboardWidgets(false)      // place the widgets yourself
     ->backfillNotice(false)        // no notice on every page
     ->identities(false)            // leave out a page: also records(),
@@ -20,6 +21,28 @@ AtpAppviewPlugin::make()
 ```
 
 Every page and widget is on by default, in a navigation group named `AppView`.
+
+## The sidebar
+
+The plugin's pages sit in one group by default, named with `navigationGroup()`. `navigationPreset(NavigationPreset::Topics)` groups them by what an operator is doing instead:
+
+| Group | Pages |
+|---|---|
+| Accounts | Identities, Waitlist, Invite codes |
+| Content | Records, Lexicons |
+| Moderation | Moderation log, Labelers, Blocklist |
+| Ingest | Failed deliveries |
+
+The second argument renames any of them, by topic: `accounts`, `content`, `moderation` or `ingest`.
+
+```php
+use SocialDept\AtpAppviewFilament\NavigationPreset;
+
+AtpAppviewPlugin::make()
+    ->navigationPreset(NavigationPreset::Topics, ['ingest' => 'Operations']);
+```
+
+Only the plugin's pages move, so an app's own pages and groups stay where the app put them. A page the plugin leaves out, such as the labelers without atp-appview's moderation feature, leaves its group smaller, and a group with nothing in it does not show.
 
 ## Pages
 

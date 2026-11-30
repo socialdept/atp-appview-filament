@@ -21,6 +21,10 @@ class InviteResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'accounts';
+
+    protected static int $topicSort = 3;
+
     protected static ?string $model = Invite::class;
 
     protected static ?string $slug = 'appview/invites';

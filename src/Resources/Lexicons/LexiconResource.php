@@ -26,6 +26,10 @@ class LexiconResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'content';
+
+    protected static int $topicSort = 2;
+
     protected static ?string $model = FollowedLexicon::class;
 
     protected static ?string $modelLabel = 'lexicon';

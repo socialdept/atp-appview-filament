@@ -27,6 +27,10 @@ class FailedDeliveryResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'ingest';
+
+    protected static int $topicSort = 1;
+
     protected static ?string $model = FailedDelivery::class;
 
     protected static ?string $slug = 'appview/failed-deliveries';

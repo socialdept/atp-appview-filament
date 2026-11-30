@@ -35,6 +35,16 @@ class AtpAppviewPlugin implements Plugin
 {
     protected ?string $navigationGroup = 'AppView';
 
+    protected NavigationPreset $navigationPreset = NavigationPreset::Single;
+
+    /** @var array<string, string> The Topics preset's group names, by topic */
+    protected array $topicGroups = [
+        'accounts' => 'Accounts',
+        'content' => 'Content',
+        'moderation' => 'Moderation',
+        'ingest' => 'Ingest',
+    ];
+
     protected bool $dashboardWidgets = true;
 
     protected bool $backfillNotice = true;
@@ -99,6 +109,39 @@ class AtpAppviewPlugin implements Plugin
     public function getNavigationGroup(): ?string
     {
         return $this->navigationGroup;
+    }
+
+    /**
+     * How the plugin's pages sit in the sidebar: in one group (the default),
+     * or grouped by topic. With Topics, $groups renames any of them, by
+     * topic: accounts, content, moderation or ingest. Only the plugin's own
+     * pages move, so an app's pages and groups are left as they are.
+     *
+     *     ->navigationPreset(NavigationPreset::Topics, ['ingest' => 'Operations'])
+     *
+     * @param  array<string, string>  $groups
+     */
+    public function navigationPreset(NavigationPreset $preset, array $groups = []): static
+    {
+        $this->navigationPreset = $preset;
+        $this->topicGroups = [...$this->topicGroups, ...array_intersect_key($groups, $this->topicGroups)];
+
+        return $this;
+    }
+
+    public function getNavigationPreset(): NavigationPreset
+    {
+        return $this->navigationPreset;
+    }
+
+    /**
+     * The group a page of the given topic sits in.
+     */
+    public function getNavigationGroupFor(string $topic): ?string
+    {
+        return $this->navigationPreset === NavigationPreset::Topics
+            ? ($this->topicGroups[$topic] ?? $this->navigationGroup)
+            : $this->navigationGroup;
     }
 
     /**

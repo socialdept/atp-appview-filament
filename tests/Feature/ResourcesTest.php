@@ -89,6 +89,23 @@ class ResourcesTest extends TestCase
         $this->assertSame('AppView', IdentityResource::getNavigationGroup());
     }
 
+    public function test_the_topics_preset_groups_the_pages_by_what_an_operator_is_doing(): void
+    {
+        $this->assertSame('AppView', FailedDeliveryResource::getNavigationGroup(), 'One group by default.');
+
+        AtpAppviewPlugin::get()->navigationPreset(\SocialDept\AtpAppviewFilament\NavigationPreset::Topics, ['ingest' => 'Operations']);
+
+        $this->assertSame('Accounts', IdentityResource::getNavigationGroup());
+        $this->assertSame('Accounts', \SocialDept\AtpAppviewFilament\Resources\Access\AccessResource::getNavigationGroup());
+        $this->assertSame('Content', LexiconResource::getNavigationGroup());
+        $this->assertSame('Moderation', BlockResource::getNavigationGroup());
+        $this->assertSame('Operations', FailedDeliveryResource::getNavigationGroup());
+
+        $groups = collect(Filament::getPanel('admin')->getNavigation())
+            ->map(fn ($group) => $group->getLabel())->filter()->values()->all();
+        $this->assertSame(['Accounts', 'Content', 'Moderation', 'Operations'], $groups);
+    }
+
     public function test_each_resource_can_be_left_out(): void
     {
         $panel = Filament::getPanel('admin');
