@@ -36,6 +36,7 @@ use SocialDept\AtpAppviewFilament\Resources\Records\RecordResource;
 use SocialDept\AtpAppviewFilament\Support\IdentityProfile;
 use SocialDept\AtpAppviewFilament\Support\Json;
 use SocialDept\AtpAppviewFilament\Support\Links;
+use SocialDept\AtpAppviewFilament\Widgets\IdentityInvites;
 use SocialDept\AtpAppviewFilament\Widgets\IdentityRecords;
 use SocialDept\AtpSupport\Identity as DidFormat;
 use Throwable;
@@ -211,6 +212,8 @@ class ViewIdentity extends ViewRecord
     {
         return $schema->components([
             View::make('atp-appview-filament::identity.profile')->viewData(fn () => ['p' => $this->profile()]),
+            // How the account got in, and the codes it holds.
+            ...(AtpAppviewPlugin::get()->hasInvites() ? [Livewire::make(IdentityInvites::class, ['did' => $this->record->did])->key('invites-'.$this->record->did)] : []),
             ...AtpAppviewPlugin::get()->getIdentitySections($this->record),
             Livewire::make(IdentityRecords::class, ['did' => $this->record->did])->key('records-'.$this->record->did),
         ]);

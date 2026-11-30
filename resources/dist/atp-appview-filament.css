@@ -192,3 +192,6 @@
 .atp-hosted-inline { width: 0.875rem; height: 0.875rem; margin-inline-start: 0.25rem; vertical-align: 0.0625rem; }
 .atp-profile-avatar-wrap .atp-hosted-on-avatar { width: 1.75rem; height: 1.75rem; left: 0.125rem; bottom: 0.125rem; box-shadow: 0 0 0 4px var(--color-white, #fff); }
 .dark .atp-profile-avatar-wrap .atp-hosted-on-avatar { box-shadow: 0 0 0 4px var(--gray-900); }
+
+/* List tabs that line up with the page title, where Filament centers them (the waitlist). */
+.atp-tabs-start .fi-tabs { margin-inline: 0 auto; }

@@ -9,18 +9,22 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Blade;
 use SocialDept\AtpAppview\Features;
 use SocialDept\AtpAppview\Features\Moderation;
+use SocialDept\AtpAppviewFilament\Resources\Access\AccessResource;
 use SocialDept\AtpAppviewFilament\Resources\AccountActions\AccountActionResource;
 use SocialDept\AtpAppviewFilament\Resources\Blocks\BlockResource;
 use SocialDept\AtpAppviewFilament\Resources\FailedDeliveries\FailedDeliveryResource;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
+use SocialDept\AtpAppviewFilament\Resources\Invites\InviteResource;
 use SocialDept\AtpAppviewFilament\Resources\Labelers\LabelerResource;
 use SocialDept\AtpAppviewFilament\Resources\Lexicons\LexiconResource;
 use SocialDept\AtpAppviewFilament\Resources\Records\RecordResource;
 use SocialDept\AtpAppviewFilament\Widgets\BackfillsWidget;
 use SocialDept\AtpAppviewFilament\Widgets\CollectionsTable;
 use SocialDept\AtpAppviewFilament\Widgets\IndexOverview;
+use SocialDept\AtpAppviewFilament\Widgets\InvitesOverview;
 use SocialDept\AtpAppviewFilament\Widgets\NetworkOverview;
 use SocialDept\AtpAppviewFilament\Widgets\UpkeepOverview;
+use SocialDept\AtpAppviewFilament\Widgets\WaitingLongest;
 
 /**
  * The AppView operator panel, added to a Filament panel:
@@ -48,6 +52,8 @@ class AtpAppviewPlugin implements Plugin
     protected bool $labelers = true;
 
     protected bool $moderation = true;
+
+    protected bool $invites = true;
 
     protected bool $signOut = true;
 
@@ -203,6 +209,22 @@ class AtpAppviewPlugin implements Plugin
      * Whether the moderation pages and menus show: asked for here, and the
      * app's moderation feature on.
      */
+    /**
+     * The invite pages (the waitlist and the codes), their dashboard widgets
+     * and the Invites section on identity pages.
+     */
+    public function invites(bool $condition = true): static
+    {
+        $this->invites = $condition;
+
+        return $this;
+    }
+
+    public function hasInvites(): bool
+    {
+        return $this->invites;
+    }
+
     public function hasModeration(): bool
     {
         return $this->moderation && Features::enabled(Moderation::class);
@@ -356,6 +378,8 @@ class AtpAppviewPlugin implements Plugin
             FailedDeliveryResource::class => $this->failedDeliveries,
             LabelerResource::class => $this->hasLabelers(),
             AccountActionResource::class => $this->hasModeration(),
+            AccessResource::class => $this->hasInvites(),
+            InviteResource::class => $this->hasInvites(),
         ])));
 
         if ($this->dashboardWidgets) {
@@ -365,6 +389,7 @@ class AtpAppviewPlugin implements Plugin
                 IndexOverview::class,
                 UpkeepOverview::class,
                 CollectionsTable::class,
+                ...($this->hasInvites() ? [InvitesOverview::class, WaitingLongest::class] : []),
             ]);
         }
 

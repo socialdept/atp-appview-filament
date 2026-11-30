@@ -40,5 +40,5 @@ AtpAppviewPlugin::make()
 Start with [Installation](getting-started/installation.md), then [Options](getting-started/options.md). The docs are grouped by area, and each group has an index of its own:
 
 - **[Getting started](getting-started/README.md)**: [Installation](getting-started/installation.md), [Options](getting-started/options.md), [Signing out](getting-started/signing-out.md)
-- **[The panel](panel/README.md)**: [Dashboard](panel/dashboard.md), [Identities](panel/identities.md), [Records and lexicons](panel/records.md), [Failed deliveries](panel/failed-deliveries.md)
+- **[The panel](panel/README.md)**: [Dashboard](panel/dashboard.md), [Identities](panel/identities.md), [Records and lexicons](panel/records.md), [Invites](panel/invites.md), [Failed deliveries](panel/failed-deliveries.md)
 - **[Moderation](moderation/README.md)**: [Blocklist](moderation/blocklist.md), [Labelers](moderation/labelers.md), [Moderating accounts](moderation/accounts.md)

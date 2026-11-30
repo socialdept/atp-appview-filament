@@ -83,7 +83,7 @@ class ResourcesTest extends TestCase
     public function test_the_plugin_registers_every_resource_in_its_navigation_group(): void
     {
         $this->assertEqualsCanonicalizing(
-            [IdentityResource::class, RecordResource::class, LexiconResource::class, BlockResource::class, FailedDeliveryResource::class, LabelerResource::class, AccountActionResource::class],
+            [IdentityResource::class, RecordResource::class, LexiconResource::class, BlockResource::class, FailedDeliveryResource::class, LabelerResource::class, AccountActionResource::class, \SocialDept\AtpAppviewFilament\Resources\Access\AccessResource::class, \SocialDept\AtpAppviewFilament\Resources\Invites\InviteResource::class],
             Filament::getPanel('admin')->getResources(),
         );
         $this->assertSame('AppView', IdentityResource::getNavigationGroup());
@@ -94,7 +94,7 @@ class ResourcesTest extends TestCase
         $panel = Filament::getPanel('admin');
         $before = $panel->getResources();
 
-        AtpAppviewPlugin::make()->identities(false)->records(false)->lexicons(false)->blocklist(false)->failedDeliveries(false)->labelers(false)->moderation(false)->dashboardWidgets(false)->backfillNotice(false)->register($panel);
+        AtpAppviewPlugin::make()->identities(false)->records(false)->lexicons(false)->blocklist(false)->failedDeliveries(false)->labelers(false)->moderation(false)->invites(false)->dashboardWidgets(false)->backfillNotice(false)->register($panel);
 
         $this->assertSame($before, $panel->getResources(), 'Leaving every resource out adds none.');
         $this->assertFalse(AtpAppviewPlugin::make()->records(false)->hasRecords());
