@@ -87,7 +87,11 @@ class AccountColumn extends TextColumn
 
                 // Avatar, handle and DID in one row the table cannot squeeze.
                 $avatar = $this->avatars
-                    ? (string) Hosted::avatar(app(Avatars::class)->of($did, fn () => $livewire->getTableRecords()->map(fn (Model $each) => self::did($this->getDid($each)))->filter()->values()->all()) ?? Avatars::placeholder($handle), $host)
+                    ? (string) Hosted::avatar(
+                        app(Avatars::class)->of($did, fn () => $livewire->getTableRecords()->map(fn (Model $each) => self::did($this->getDid($each)))->filter()->values()->all()) ?? Avatars::placeholder($handle),
+                        $host,
+                        fallback: Avatars::placeholder($handle),
+                    )
                     : '';
 
                 return new HtmlString('<span class="atp-account">'.$avatar.'<span class="atp-account-text">'

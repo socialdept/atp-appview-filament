@@ -34,9 +34,12 @@ final class Hosted
     /**
      * An avatar, badged when the account is hosted here.
      */
-    public static function avatar(string $src, ?string $host, string $class = 'atp-avatar'): HtmlString
+    /**
+     * @param  string|null  $fallback  Shown when the image cannot load, such as a blob the image host cannot reach
+     */
+    public static function avatar(string $src, ?string $host, string $class = 'atp-avatar', ?string $fallback = null): HtmlString
     {
-        return new HtmlString(view('atp-appview-filament::hosted.avatar', ['src' => $src, 'host' => $host, 'class' => $class])->render());
+        return new HtmlString(view('atp-appview-filament::hosted.avatar', ['src' => $src, 'host' => $host, 'class' => $class, 'fallback' => $fallback])->render());
     }
 
     /**
