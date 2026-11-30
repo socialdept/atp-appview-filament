@@ -208,6 +208,7 @@ class ViewIdentity extends ViewRecord
     {
         return $schema->components([
             View::make('atp-appview-filament::identity.profile')->viewData(fn () => ['p' => $this->profile()]),
+            ...AtpAppviewPlugin::get()->getIdentitySections($this->record),
             Livewire::make(IdentityRecords::class, ['did' => $this->record->did])->key('records-'.$this->record->did),
         ]);
     }

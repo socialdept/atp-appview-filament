@@ -58,6 +58,12 @@ class AtpAppviewPlugin implements Plugin
 
     protected ?string $typeahead = null;
 
+    /** @var list<Closure> */
+    protected array $identitySections = [];
+
+    /** @var list<class-string> */
+    protected array $identitiesWidgets = [];
+
     public static function make(): static
     {
         return app(static::class);
@@ -290,6 +296,46 @@ class AtpAppviewPlugin implements Plugin
     public function getTypeahead(): string
     {
         return rtrim($this->typeahead ?? (string) env('ATP_APPVIEW_FILAMENT_TYPEAHEAD', 'https://public.api.bsky.app'), '/');
+    }
+
+    /**
+     * Sections an app adds to the identity page, between the profile and the
+     * records: fn (Identity $identity): array of schema components, such as a
+     * Livewire component given the DID.
+     */
+    public function identitySections(Closure $sections): static
+    {
+        $this->identitySections[] = $sections;
+
+        return $this;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    public function getIdentitySections(\SocialDept\AtpAppview\Models\Identity $identity): array
+    {
+        return array_values(array_merge(...array_map(fn (Closure $sections) => array_values((array) $sections($identity)), $this->identitySections ?: [fn () => []])));
+    }
+
+    /**
+     * Widgets an app adds above the identities list, such as stat cards.
+     *
+     * @param  list<class-string>  $widgets
+     */
+    public function identitiesWidgets(array $widgets): static
+    {
+        $this->identitiesWidgets = [...$this->identitiesWidgets, ...$widgets];
+
+        return $this;
+    }
+
+    /**
+     * @return list<class-string>
+     */
+    public function getIdentitiesWidgets(): array
+    {
+        return $this->identitiesWidgets;
     }
 
     public function register(Panel $panel): void
