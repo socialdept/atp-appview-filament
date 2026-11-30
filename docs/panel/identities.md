@@ -8,9 +8,8 @@ Every repo the index knows, with its avatar, handle, PDS, account status, record
 
 An account on a PDS the operator runs, one listed in atp-appview's `pds.hosts`, carries a purple badge with a home icon, and a tooltip naming the host:
 
-- on the bottom-left corner of its avatar in the list
+- on the bottom-left corner of its avatar, and after its handle, wherever the panel lists an account: identities, records, the Moderation log, blocks, labelers and failed deliveries
 - on the bottom-left corner of its avatar on its page
-- after its handle in the Moderation log, which shows no avatars
 
 Whether an account is hosted is worked out from the PDS already stored for it, so marking a page of accounts adds no queries. With atp-appview's [hosting feature](https://github.com/socialdept/atp-appview/blob/main/docs/hosting/README.md) on, its own PDS is listed in `pds.hosts` for you.
 

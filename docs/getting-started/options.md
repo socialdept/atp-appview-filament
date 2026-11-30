@@ -12,6 +12,9 @@ AtpAppviewPlugin::make()
                                    // failedDeliveries(), labelers()
                                    // and moderation()
     ->recordLinks(fn (string $uri) => "https://pdsls.dev/{$uri}")
+    ->typeahead('https://typeahead.example')   // account suggestions
+    ->pageWidgets(ListIdentities::class, [IdentitiesOverview::class])
+    ->identitySections(fn (Identity $identity) => [/* ... */])
     ->signOutUrl('/home')          // frontend mode, see Signing out
     ->signOut(false)               // logout ends the Laravel session only
 ```
@@ -32,4 +35,40 @@ With `dashboardWidgets()` on, the plugin adds its widgets to the panel's dashboa
 
 ## Links
 
-AT-URIs and DIDs link to [pds.ls](https://pds.ls) unless `recordLinks()` says otherwise. The closure gets an AT-URI, `at://{did}` for a repo, and returns the URL.
+An account opens its identity page, whether or not the index has it. AT-URIs link to [pds.ls](https://pds.ls) unless `recordLinks()` says otherwise. The closure gets an AT-URI and returns the URL. With `identities(false)`, accounts link out the same way, as `at://{did}`.
+
+## Account suggestions
+
+Fields that take an account suggest accounts as the operator types: the index first, then a typeahead service, any host of `app.bsky.actor.searchActorsTypeahead`. Set it with `typeahead()`, or `ATP_APPVIEW_FILAMENT_TYPEAHEAD`. Without either, it is Bluesky's public API, which finds the accounts Bluesky's AppView has seen.
+
+## Your own widgets and sections
+
+`pageWidgets()` adds widgets to the top of any of the plugin's pages, by the page's class, such as stat cards above the identities list. On a record's page, such as an identity's or a labeler's, each widget is given the record. Call it once per page.
+
+```php
+use SocialDept\AtpAppviewFilament\Resources\Identities\Pages\ListIdentities;
+
+AtpAppviewPlugin::make()
+    ->pageWidgets(ListIdentities::class, [IdentitiesOverview::class]);
+```
+
+`identitySections()` adds sections to an identity's page, between its profile and its records. The closure gets the identity and returns schema components, such as a Livewire component given the DID.
+
+```php
+use Filament\Schemas\Components\Livewire;
+
+AtpAppviewPlugin::make()
+    ->identitySections(fn (Identity $identity) => [
+        Livewire::make(AccountNotes::class, ['did' => $identity->did])->key('notes-'.$identity->did),
+    ]);
+```
+
+## Pieces for your own pages
+
+The plugin's own building blocks are there for an app's pages too, so accounts and stats look the same everywhere in the panel:
+
+| Piece | What it does |
+|---|---|
+| `Tables\AccountColumn` | An account in a table: avatar, handle with the hosted mark, DID, and a link to its identity page. The value is a DID, and a page's handles are read in one query. `fallback()` supplies a handle the index does not have, and `withoutAvatar()` leaves the avatar out. |
+| `Forms\AccountSelect` | A field for an account, with the suggestions above. The value is a DID. `acceptTyped()` also offers what was typed, for fields that take more than accounts, such as a host pattern. |
+| `Widgets\Concerns\HasStatColumns` | Lays a stats widget's cards out by how many it has, so each keeps room for a one-line description: three side by side from a 512px container, four as two across from 512px and all four from 768px. |
