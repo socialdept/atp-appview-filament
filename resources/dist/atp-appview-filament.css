@@ -163,7 +163,12 @@
 
 /* Accounts on a PDS the operator runs: a purple badge on the avatar, or after the handle. */
 .atp-avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.atp-avatar { width: 2rem; height: 2rem; border-radius: 9999px; object-fit: cover; background: var(--gray-200); }
+.atp-avatar { width: 2rem; height: 2rem; min-width: 2rem; flex-shrink: 0; border-radius: 9999px; object-fit: cover; background: var(--gray-200); }
+.atp-account { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.atp-account-text { display: flex; flex-direction: column; min-width: 0; }
+.atp-account-handle { overflow-wrap: anywhere; }
+.atp-account-did { font-size: .875rem; color: var(--gray-500); overflow-wrap: anywhere; }
+.dark .atp-account-did { color: var(--gray-400); }
 .dark .atp-avatar { background: var(--gray-800); }
 .atp-hosted {
     display: inline-flex;

@@ -6,9 +6,7 @@ use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Cache;
 use SocialDept\AtpAppview\Labels\Labels;
@@ -118,13 +116,6 @@ class LabelerResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('avatar')
-                    ->label('')
-                    ->state(fn (Labeler $record, HasTable $livewire) => self::profiles($livewire->getTableRecords()->pluck('did')->all())[$record->did]['avatar'] ?? null)
-                    ->defaultImageUrl(fn (Labeler $record) => Avatars::placeholder(self::profiles([$record->did])[$record->did]['handle'] ?? null))
-                    ->circular()
-                    ->imageSize(32)
-                    ->grow(false),
                 AccountColumn::make('did')
                     ->label('Labeler')
                     ->fallback(fn (Labeler $record) => ['handle' => self::profiles([$record->did])[$record->did]['handle'] ?? null])

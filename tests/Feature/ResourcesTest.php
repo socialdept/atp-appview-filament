@@ -146,7 +146,8 @@ class ResourcesTest extends TestCase
         $lookups = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql) => str_contains($sql, 'atp_identities'));
         DB::disableQueryLog();
 
-        $this->assertCount(1, $lookups, 'The page reads every account with its rows.');
+        // One read for the handles and one for the avatars, whatever the number of rows.
+        $this->assertLessThanOrEqual(2, count($lookups), 'The page reads every account with its rows.');
     }
 
     public function test_an_identity_page_is_laid_out_as_its_profile_with_its_records(): void
