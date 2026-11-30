@@ -16,6 +16,20 @@ final class Hosted
     /**
      * The host's name when this PDS is one the operator runs, null otherwise.
      */
+    /**
+     * Whether the account is on the hosting feature's PDS, which the operator
+     * can take down. False while the feature is off.
+     */
+    public static function onHostingPds(string $did): bool
+    {
+        try {
+            return \SocialDept\AtpAppview\Features\Hosting::on()
+                && \SocialDept\AtpAppview\Hosting\Models\HostedAccount::query()->where('did', $did)->exists();
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public static function host(?string $pds): ?string
     {
         if ($pds === null || $pds === '') {

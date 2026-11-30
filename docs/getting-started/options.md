@@ -9,8 +9,8 @@ AtpAppviewPlugin::make()
     ->backfillNotice(false)        // no notice on every page
     ->identities(false)            // leave out a page: also records(),
                                    // lexicons(), blocklist(),
-                                   // failedDeliveries(), labelers()
-                                   // and moderation()
+                                   // failedDeliveries(), labelers(),
+                                   // moderation() and invites()
     ->recordLinks(fn (string $uri) => "https://pdsls.dev/{$uri}")
     ->typeahead('https://typeahead.example')   // account suggestions
     ->pageWidgets(ListIdentities::class, [IdentitiesOverview::class])
@@ -23,7 +23,7 @@ Every page and widget is on by default, in a navigation group named `AppView`.
 
 ## Pages
 
-`identities()`, `records()`, `lexicons()`, `blocklist()`, `failedDeliveries()`, `labelers()` and `moderation()` each take `false` to leave that page out. `moderation(false)` leaves out the Moderation log and the ban, review and takedown actions on identity pages.
+`identities()`, `records()`, `lexicons()`, `blocklist()`, `failedDeliveries()`, `labelers()`, `moderation()` and `invites()` each take `false` to leave that page out. `invites(false)` also leaves out the invite rows on the dashboard and the Invites section on identity pages. `moderation(false)` leaves out the Moderation log and the ban, review and takedown actions on identity pages.
 
 The Labelers page, the Moderation log and the moderation actions follow atp-appview's moderation feature as well. When the app leaves `Features::moderation()` out of `atp-appview.features`, they do not show, whatever the options say. The labels column on records tables goes with the feature too.
 
@@ -31,7 +31,7 @@ The pages sit under `/appview/` in the panel's URL space, such as `/appview/iden
 
 ## Dashboard widgets
 
-With `dashboardWidgets()` on, the plugin adds its widgets to the panel's dashboard: `BackfillsWidget`, `NetworkOverview`, `IndexOverview`, `UpkeepOverview` and `CollectionsTable`, all in `SocialDept\AtpAppviewFilament\Widgets`. Turn it off to place them yourself. `backfillNotice(false)` drops the notice shown at the top of every other page while a backfill runs.
+With `dashboardWidgets()` on, the plugin adds its widgets to the panel's dashboard: `BackfillsWidget`, `NetworkOverview`, `IndexOverview`, `UpkeepOverview` and `CollectionsTable`, then `InvitesOverview` and `WaitingLongest` with the invite pages, all in `SocialDept\AtpAppviewFilament\Widgets`. Turn it off to place them yourself. `backfillNotice(false)` drops the notice shown at the top of every other page while a backfill runs.
 
 ## Links
 
