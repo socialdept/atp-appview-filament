@@ -29,6 +29,7 @@ use SocialDept\AtpAppview\Models\Identity;
 use SocialDept\AtpAppview\Moderation\AccountActions;
 use SocialDept\AtpAppviewFilament\AtpAppviewPlugin;
 use SocialDept\AtpAppviewFilament\Resources\Blocks\BlockResource;
+use SocialDept\AtpAppviewFilament\Resources\Concerns\HasPageWidgets;
 use SocialDept\AtpAppviewFilament\Resources\FailedDeliveries\FailedDeliveryResource;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Resources\Records\RecordResource;
@@ -47,6 +48,8 @@ use Throwable;
  */
 class ViewIdentity extends ViewRecord
 {
+    use HasPageWidgets;
+
     protected static string $resource = IdentityResource::class;
 
     protected ?IdentityProfile $profile = null;
@@ -208,6 +211,7 @@ class ViewIdentity extends ViewRecord
     {
         return $schema->components([
             View::make('atp-appview-filament::identity.profile')->viewData(fn () => ['p' => $this->profile()]),
+            ...AtpAppviewPlugin::get()->getIdentitySections($this->record),
             Livewire::make(IdentityRecords::class, ['did' => $this->record->did])->key('records-'.$this->record->did),
         ]);
     }

@@ -6,12 +6,15 @@ use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Number;
 use SocialDept\AtpAppview\Status\AppviewStatus;
+use SocialDept\AtpAppviewFilament\Widgets\Concerns\HasStatColumns;
 
 /**
  * What the index holds.
  */
 class IndexOverview extends StatsOverviewWidget
 {
+    use HasStatColumns;
+
     protected static ?int $sort = 2;
 
     protected ?string $pollingInterval = '30s';
@@ -31,7 +34,7 @@ class IndexOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Records', number_format($totals['records']))
-                ->description(sprintf('+%s in 24 h', number_format($status->recentRecords())))
+                ->description(sprintf('+%s in 24h', number_format($status->recentRecords())))
                 ->descriptionIcon('heroicon-m-arrow-trending-up')
                 ->color('primary'),
             Stat::make('Identities', number_format($accounts['total']))

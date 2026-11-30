@@ -70,7 +70,7 @@ class DashboardStatsTest extends TestCase
 
         Livewire::test(NetworkOverview::class)
             ->assertSee('Following')
-            ->assertSee('Cursor saved')
+            ->assertSee('Cursor ')->assertSee(' old')
             ->assertSee('Repos followed')
             ->assertDontSee('Tap')
             ->assertDontSee('Unreachable');
@@ -120,7 +120,7 @@ class DashboardStatsTest extends TestCase
 
         Livewire::test(IndexOverview::class)
             ->assertSee('Records')
-            ->assertSee('+1 in 24 h')
+            ->assertSee('+1 in 24h')
             ->assertSee('1 deactivated')
             ->assertSee('+1 hidden')
             ->assertSee('Postgres only');

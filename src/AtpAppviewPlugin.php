@@ -58,6 +58,12 @@ class AtpAppviewPlugin implements Plugin
 
     protected ?string $typeahead = null;
 
+    /** @var list<Closure> */
+    protected array $identitySections = [];
+
+    /** @var array<class-string, list<class-string>> Widgets an app adds, by page */
+    protected array $pageWidgets = [];
+
     public static function make(): static
     {
         return app(static::class);
@@ -290,6 +296,54 @@ class AtpAppviewPlugin implements Plugin
     public function getTypeahead(): string
     {
         return rtrim($this->typeahead ?? (string) env('ATP_APPVIEW_FILAMENT_TYPEAHEAD', 'https://public.api.bsky.app'), '/');
+    }
+
+    /**
+     * Sections an app adds to the identity page, between the profile and the
+     * records: fn (Identity $identity): array of schema components, such as a
+     * Livewire component given the DID.
+     */
+    public function identitySections(Closure $sections): static
+    {
+        $this->identitySections[] = $sections;
+
+        return $this;
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    public function getIdentitySections(\SocialDept\AtpAppview\Models\Identity $identity): array
+    {
+        return array_values(array_merge(...array_map(fn (Closure $sections) => array_values((array) $sections($identity)), $this->identitySections ?: [fn () => []])));
+    }
+
+    /**
+     * Widgets an app adds to the top of one of the plugin's pages, such as
+     * stat cards above the identities list:
+     *
+     *     ->pageWidgets(ListIdentities::class, [IdentitiesOverview::class])
+     *
+     * On a record's page, such as an identity's, each widget is given the
+     * record. Every page of the plugin takes them.
+     *
+     * @param  class-string  $page
+     * @param  list<class-string>  $widgets
+     */
+    public function pageWidgets(string $page, array $widgets): static
+    {
+        $this->pageWidgets[$page] = [...($this->pageWidgets[$page] ?? []), ...$widgets];
+
+        return $this;
+    }
+
+    /**
+     * @param  class-string  $page
+     * @return list<class-string>
+     */
+    public function getPageWidgets(string $page): array
+    {
+        return $this->pageWidgets[$page] ?? [];
     }
 
     public function register(Panel $panel): void

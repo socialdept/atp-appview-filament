@@ -5,9 +5,11 @@ namespace SocialDept\AtpAppviewFilament\Tables;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use SocialDept\AtpAppview\Models\Identity;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Support\Accounts;
+use SocialDept\AtpAppviewFilament\Support\Avatars;
 use SocialDept\AtpAppviewFilament\Support\Hosted;
 
 /**
@@ -22,6 +24,18 @@ use SocialDept\AtpAppviewFilament\Support\Hosted;
 class AccountColumn extends TextColumn
 {
     protected ?\Closure $fallback = null;
+
+    protected bool $avatars = true;
+
+    /**
+     * Leave out the avatar, for narrow places.
+     */
+    public function withoutAvatar(bool $condition = true): static
+    {
+        $this->avatars = ! $condition;
+
+        return $this;
+    }
 
     /**
      * What to show when the index has no handle for the account, such as a
@@ -68,13 +82,25 @@ class AccountColumn extends TextColumn
                 }
 
                 $known = $account($record, $livewire);
+                $handle = $known['handle'] ?? null;
+                $host = ($known['host'] ?? null) ?: Hosted::host($known['pds'] ?? null);
 
-                return $known['handle'] ?? null
-                    ? Hosted::handle('@'.$known['handle'], ($known['host'] ?? null) ?: Hosted::host($known['pds']))
-                    : e($did);
+                // Avatar, handle and DID in one row the table cannot squeeze.
+                $avatar = $this->avatars
+                    ? (string) Hosted::avatar(
+                        app(Avatars::class)->of($did, fn () => $livewire->getTableRecords()->map(fn (Model $each) => self::did($this->getDid($each)))->filter()->values()->all()) ?? Avatars::placeholder($handle),
+                        $host,
+                        fallback: Avatars::placeholder($handle),
+                    )
+                    : '';
+
+                return new HtmlString('<span class="atp-account">'.$avatar.'<span class="atp-account-text">'
+                    .($handle !== null
+                        ? '<span class="atp-account-handle">'.Hosted::handle('@'.$handle, $host).'</span><span class="atp-account-did">'.e($did).'</span>'
+                        : '<span class="atp-account-handle">'.e($did).'</span>')
+                    .'</span></span>');
             })
             ->html()
-            ->description(fn (Model $record, HasTable $livewire) => ($account($record, $livewire)['handle'] ?? null) ? $this->getDid($record) : null)
             ->url(fn (Model $record) => ($did = self::did($this->getDid($record))) === null ? null : IdentityResource::linkTo($did));
     }
 

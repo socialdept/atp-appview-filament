@@ -6,10 +6,13 @@ use Filament\Resources\Pages\ListRecords;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
+use SocialDept\AtpAppviewFilament\Resources\Concerns\HasPageWidgets;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 
 class ListIdentities extends ListRecords
 {
+    use HasPageWidgets;
+
     protected static string $resource = IdentityResource::class;
 
     /**

@@ -7,6 +7,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Str;
 use SocialDept\AtpAppview\Status\AppviewStatus;
 use SocialDept\AtpAppviewFilament\Support\Durations;
+use SocialDept\AtpAppviewFilament\Widgets\Concerns\HasStatColumns;
 
 /**
  * The work that keeps the index correct: reconciliation, followed lexicons,
@@ -14,6 +15,8 @@ use SocialDept\AtpAppviewFilament\Support\Durations;
  */
 class UpkeepOverview extends StatsOverviewWidget
 {
+    use HasStatColumns;
+
     protected static ?int $sort = 3;
 
     protected ?string $pollingInterval = '30s';
@@ -35,7 +38,7 @@ class UpkeepOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Reconciled', sprintf('%.0f%%', $coverage))
-                ->description(sprintf('%s of %s in %d h', number_format($reconcile['checkedRecently']), number_format($reconcile['due']), $reconcile['everyHours']))
+                ->description(sprintf('%s of %s in %dh', number_format($reconcile['checkedRecently']), number_format($reconcile['due']), $reconcile['everyHours']))
                 ->descriptionIcon('heroicon-m-arrow-path-rounded-square')
                 ->color($coverage >= 99 ? 'success' : 'warning'),
             Stat::make('Reconcile errors', number_format($reconcile['errors']))
