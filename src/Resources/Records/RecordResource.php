@@ -30,6 +30,10 @@ class RecordResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'content';
+
+    protected static int $topicSort = 1;
+
     /**
      * Record fields tried in order for a row's title, before its rkey.
      */

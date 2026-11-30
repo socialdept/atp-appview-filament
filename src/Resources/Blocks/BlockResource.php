@@ -27,6 +27,10 @@ class BlockResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'moderation';
+
+    protected static int $topicSort = 3;
+
     protected static ?string $model = Block::class;
 
     protected static ?string $modelLabel = 'block';

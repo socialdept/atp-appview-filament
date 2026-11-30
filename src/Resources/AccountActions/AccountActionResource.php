@@ -21,6 +21,10 @@ class AccountActionResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'moderation';
+
+    protected static int $topicSort = 1;
+
     protected static ?string $model = AccountAction::class;
 
     protected static ?string $slug = 'appview/moderation';

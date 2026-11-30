@@ -33,6 +33,10 @@ class IdentityResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'accounts';
+
+    protected static int $topicSort = 1;
+
     protected static ?string $model = Identity::class;
 
     protected static ?string $modelLabel = 'identity';

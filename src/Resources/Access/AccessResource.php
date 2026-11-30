@@ -25,6 +25,10 @@ class AccessResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'accounts';
+
+    protected static int $topicSort = 2;
+
     protected static ?string $model = Access::class;
 
     protected static ?string $slug = 'appview/waitlist';

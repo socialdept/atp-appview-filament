@@ -30,6 +30,10 @@ class LabelerResource extends Resource
 {
     use InPluginNavigationGroup;
 
+    protected static string $navigationTopic = 'moderation';
+
+    protected static int $topicSort = 2;
+
     protected static ?string $model = Labeler::class;
 
     protected static ?string $slug = 'appview/labelers';
