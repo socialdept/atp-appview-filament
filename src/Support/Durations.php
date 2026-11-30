@@ -3,6 +3,7 @@
 namespace SocialDept\AtpAppviewFilament\Support;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Short times for cards and notices, where space is tight.
@@ -18,15 +19,17 @@ final class Durations
     }
 
     /**
-     * A rough duration, such as "~14 min" or "~2 h 10 min".
+     * A rough duration in words, such as "~14 minutes" or "~2 hours 10 minutes".
      */
     public static function minutes(?int $minutes): ?string
     {
+        $unit = fn (int $count, string $word) => $count.' '.Str::plural($word, $count);
+
         return match (true) {
             $minutes === null => null,
-            $minutes < 60 => '~'.max(1, $minutes).' min',
-            $minutes % 60 === 0 || $minutes >= 600 => '~'.intdiv($minutes, 60).' h',
-            default => '~'.intdiv($minutes, 60).' h '.($minutes % 60).' min',
+            $minutes < 60 => '~'.$unit(max(1, $minutes), 'minute'),
+            $minutes % 60 === 0 || $minutes >= 600 => '~'.$unit(intdiv($minutes, 60), 'hour'),
+            default => '~'.$unit(intdiv($minutes, 60), 'hour').' '.$unit($minutes % 60, 'minute'),
         };
     }
 }

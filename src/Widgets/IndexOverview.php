@@ -31,7 +31,7 @@ class IndexOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Records', number_format($totals['records']))
-                ->description(sprintf('+%s in 24 h', number_format($status->recentRecords())))
+                ->description(sprintf('+%s in 24 hours', number_format($status->recentRecords())))
                 ->descriptionIcon('heroicon-m-arrow-trending-up')
                 ->color('primary'),
             Stat::make('Identities', number_format($accounts['total']))

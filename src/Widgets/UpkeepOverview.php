@@ -35,7 +35,7 @@ class UpkeepOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Reconciled', sprintf('%.0f%%', $coverage))
-                ->description(sprintf('%s of %s in %d h', number_format($reconcile['checkedRecently']), number_format($reconcile['due']), $reconcile['everyHours']))
+                ->description(sprintf('%s of %s in %d %s', number_format($reconcile['checkedRecently']), number_format($reconcile['due']), $reconcile['everyHours'], Str::plural('hour', $reconcile['everyHours'])))
                 ->descriptionIcon('heroicon-m-arrow-path-rounded-square')
                 ->color($coverage >= 99 ? 'success' : 'warning'),
             Stat::make('Reconcile errors', number_format($reconcile['errors']))
