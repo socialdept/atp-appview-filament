@@ -8,6 +8,7 @@ use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use SocialDept\AtpAppview\Models\Labeler;
+use SocialDept\AtpAppviewFilament\Resources\Concerns\HasPageWidgets;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Resources\Labelers\LabelerResource;
 use SocialDept\AtpAppviewFilament\Widgets\LabelerValues;
@@ -19,6 +20,8 @@ use SocialDept\AtpAppviewFilament\Widgets\LabelerValues;
  */
 class ViewLabeler extends ViewRecord
 {
+    use HasPageWidgets;
+
     protected static string $resource = LabelerResource::class;
 
     public function getTitle(): string|Htmlable

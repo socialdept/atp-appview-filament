@@ -29,6 +29,7 @@ use SocialDept\AtpAppview\Models\Identity;
 use SocialDept\AtpAppview\Moderation\AccountActions;
 use SocialDept\AtpAppviewFilament\AtpAppviewPlugin;
 use SocialDept\AtpAppviewFilament\Resources\Blocks\BlockResource;
+use SocialDept\AtpAppviewFilament\Resources\Concerns\HasPageWidgets;
 use SocialDept\AtpAppviewFilament\Resources\FailedDeliveries\FailedDeliveryResource;
 use SocialDept\AtpAppviewFilament\Resources\Identities\IdentityResource;
 use SocialDept\AtpAppviewFilament\Resources\Records\RecordResource;
@@ -47,6 +48,8 @@ use Throwable;
  */
 class ViewIdentity extends ViewRecord
 {
+    use HasPageWidgets;
+
     protected static string $resource = IdentityResource::class;
 
     protected ?IdentityProfile $profile = null;

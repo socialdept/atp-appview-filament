@@ -120,7 +120,7 @@ class DashboardStatsTest extends TestCase
 
         Livewire::test(IndexOverview::class)
             ->assertSee('Records')
-            ->assertSee('+1 in 24 hours')
+            ->assertSee('+1 in 24h')
             ->assertSee('1 deactivated')
             ->assertSee('+1 hidden')
             ->assertSee('Postgres only');

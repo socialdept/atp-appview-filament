@@ -495,6 +495,15 @@ class ResourcesTest extends TestCase
         \Illuminate\Support\Facades\Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://typeahead.example/xrpc/app.bsky.actor.searchActorsTypeahead'));
     }
 
+    public function test_an_app_adds_widgets_to_the_top_of_a_page(): void
+    {
+        \Illuminate\Support\Facades\View::addNamespace('atp-appview-filament-tests', __DIR__.'/../views');
+        AtpAppviewPlugin::get()->pageWidgets(\SocialDept\AtpAppviewFilament\Resources\Blocks\Pages\ListBlocks::class, [PageWidgetFixture::class]);
+
+        $this->get(\SocialDept\AtpAppviewFilament\Resources\Blocks\BlockResource::getUrl('index'))->assertOk()->assertSee('A widget the app added');
+        $this->get(\SocialDept\AtpAppviewFilament\Resources\Records\RecordResource::getUrl('index'))->assertOk()->assertDontSee('A widget the app added');
+    }
+
     public function test_the_identity_page_opens_for_a_did_the_index_does_not_have(): void
     {
         $this->get(IdentityResource::getUrl('view', ['record' => 'did:plc:stranger']))
@@ -707,4 +716,11 @@ class ResourcesTest extends TestCase
 
         $this->assertSame('https://example.test/at://did:plc:a', AtpAppviewPlugin::get()->recordUrl('at://did:plc:a'));
     }
+}
+
+class PageWidgetFixture extends \Filament\Widgets\Widget
+{
+    protected static bool $isLazy = false;
+
+    protected string $view = 'atp-appview-filament-tests::page-widget';
 }

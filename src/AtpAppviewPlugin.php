@@ -61,8 +61,8 @@ class AtpAppviewPlugin implements Plugin
     /** @var list<Closure> */
     protected array $identitySections = [];
 
-    /** @var list<class-string> */
-    protected array $identitiesWidgets = [];
+    /** @var array<class-string, list<class-string>> Widgets an app adds, by page */
+    protected array $pageWidgets = [];
 
     public static function make(): static
     {
@@ -319,23 +319,31 @@ class AtpAppviewPlugin implements Plugin
     }
 
     /**
-     * Widgets an app adds above the identities list, such as stat cards.
+     * Widgets an app adds to the top of one of the plugin's pages, such as
+     * stat cards above the identities list:
      *
+     *     ->pageWidgets(ListIdentities::class, [IdentitiesOverview::class])
+     *
+     * On a record's page, such as an identity's, each widget is given the
+     * record. Every page of the plugin takes them.
+     *
+     * @param  class-string  $page
      * @param  list<class-string>  $widgets
      */
-    public function identitiesWidgets(array $widgets): static
+    public function pageWidgets(string $page, array $widgets): static
     {
-        $this->identitiesWidgets = [...$this->identitiesWidgets, ...$widgets];
+        $this->pageWidgets[$page] = [...($this->pageWidgets[$page] ?? []), ...$widgets];
 
         return $this;
     }
 
     /**
+     * @param  class-string  $page
      * @return list<class-string>
      */
-    public function getIdentitiesWidgets(): array
+    public function getPageWidgets(string $page): array
     {
-        return $this->identitiesWidgets;
+        return $this->pageWidgets[$page] ?? [];
     }
 
     public function register(Panel $panel): void
