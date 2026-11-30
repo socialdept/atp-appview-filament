@@ -7,6 +7,7 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Str;
 use SocialDept\AtpAppview\Status\AppviewStatus;
 use SocialDept\AtpAppviewFilament\Support\Durations;
+use SocialDept\AtpAppviewFilament\Widgets\Concerns\HasStatColumns;
 
 /**
  * The work that keeps the index correct: reconciliation, followed lexicons,
@@ -14,6 +15,8 @@ use SocialDept\AtpAppviewFilament\Support\Durations;
  */
 class UpkeepOverview extends StatsOverviewWidget
 {
+    use HasStatColumns;
+
     protected static ?int $sort = 3;
 
     protected ?string $pollingInterval = '30s';

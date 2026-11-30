@@ -6,12 +6,15 @@ use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Number;
 use SocialDept\AtpAppview\Status\AppviewStatus;
+use SocialDept\AtpAppviewFilament\Widgets\Concerns\HasStatColumns;
 
 /**
  * What the index holds.
  */
 class IndexOverview extends StatsOverviewWidget
 {
+    use HasStatColumns;
+
     protected static ?int $sort = 2;
 
     protected ?string $pollingInterval = '30s';

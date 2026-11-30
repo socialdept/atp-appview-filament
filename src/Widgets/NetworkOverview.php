@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
 use SocialDept\AtpAppview\Status\AppviewStatus;
 use SocialDept\AtpAppviewFilament\Support\Durations;
+use SocialDept\AtpAppviewFilament\Widgets\Concerns\HasStatColumns;
 
 /**
  * Is the network flowing into the index: Tap and its consumer, or the
@@ -16,6 +17,8 @@ use SocialDept\AtpAppviewFilament\Support\Durations;
  */
 class NetworkOverview extends StatsOverviewWidget
 {
+    use HasStatColumns;
+
     protected static ?int $sort = 1;
 
     protected ?string $pollingInterval = '5s';
@@ -106,7 +109,7 @@ class NetworkOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Jetstream', $stalled ? 'Stalled' : 'Following')
-                ->description('Cursor saved '.Durations::ago($jetstream['savedAt']))
+                ->description($jetstream['savedAt'] === null ? 'Cursor not saved' : 'Cursor '.\Illuminate\Support\Carbon::parse($jetstream['savedAt'])->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE, short: true).' old')
                 ->descriptionIcon($stalled ? 'heroicon-m-pause-circle' : 'heroicon-m-check-circle')
                 ->color($stalled ? 'warning' : 'success'),
             Stat::make('Repos followed', number_format($status->accounts()['total']))

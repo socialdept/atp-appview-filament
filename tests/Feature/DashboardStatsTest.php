@@ -70,7 +70,7 @@ class DashboardStatsTest extends TestCase
 
         Livewire::test(NetworkOverview::class)
             ->assertSee('Following')
-            ->assertSee('Cursor saved')
+            ->assertSee('Cursor ')->assertSee(' old')
             ->assertSee('Repos followed')
             ->assertDontSee('Tap')
             ->assertDontSee('Unreachable');
